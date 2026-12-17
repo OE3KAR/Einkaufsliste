@@ -1,7 +1,7 @@
-# BasketSync — Native Nextcloud App Installation Guide
+# Einkaufskörbchen — Native Nextcloud App Installation Guide
 
-This folder (`nextcloud-app/basketsync/`) contains the native **Nextcloud Server App** for BasketSync.
-It reads and writes the exact same JSON file (`/ShoppingList/family-groceries.json` by default) as the BasketSync Android app, using the same conflict-free merge rules—so **Android**, **iPhone/iPad (Safari)**, and **Desktop browsers** all stay in real-time sync without needing an iOS App Store release or sideloading.
+This folder (`nextcloud-app/basketsync/`) contains the native **Nextcloud Server App** for Einkaufskörbchen.
+It reads and writes the exact same JSON file (`/ShoppingList/family-groceries.json` by default) as the Einkaufskörbchen Android app, using the same conflict-free merge rules—so **Android**, **iPhone/iPad (Safari)**, and **Desktop browsers** all stay in real-time sync without needing an iOS App Store release or sideloading.
 
 ---
 
@@ -52,7 +52,7 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable basketsync
 docker exec -u www-data <nextcloud-container-name> php occ app:enable basketsync
 ```
 
-Or open Nextcloud in your browser as an administrator, go to **Apps → Organization** (or **Disabled apps**), and click **Enable** next to **BasketSync**.
+Or open Nextcloud in your browser as an administrator, go to **Apps → Organization** (or **Disabled apps**), and click **Enable** next to **Einkaufskörbchen**.
 
 > **Note:** If Nextcloud warns that the app is not digitally signed (because it is self-hosted from GitHub), you can allow local custom apps or inspect/sign it with your own Nextcloud app certificate.
 
@@ -62,14 +62,14 @@ Or open Nextcloud in your browser as an administrator, go to **Apps → Organiza
 
 1. In Nextcloud **Files**, create a shared folder (for example `/ShoppingList`) and share it with your family members (with **Can edit** permission).
 2. Make sure every family member uses the **same file path** (e.g. `/ShoppingList/family-groceries.json`):
-   - **On Android (BasketSync app):** Set *Shared List File Path* in the **Nextcloud** tab.
-   - **On iPhone / iPad / Desktop (Nextcloud BasketSync app):** Click **Settings** in the BasketSync top bar and verify the same path.
+   - **On Android (Einkaufskörbchen app):** Set *Shared List File Path* in the **Nextcloud** tab.
+   - **On iPhone / iPad / Desktop (Nextcloud Einkaufskörbchen app):** Click **Settings** in the Einkaufskörbchen top bar and verify the same path.
 
 ---
 
 ## Step 4: Use like a Native App on iPhone / iPad (No App Store Needed)
 
 1. Open your Nextcloud server in **Safari** on the iPhone or iPad and log in.
-2. Tap the **BasketSync** icon in the Nextcloud top navigation bar.
+2. Tap the **Einkaufskörbchen** icon in the Nextcloud top navigation bar.
 3. Tap the Safari **Share** button (`□↑`) → **Add to Home Screen**.
-4. BasketSync now launches from the iPhone home screen with full touch support, English/German language switching, and real-time sync with your Android devices.
+4. Einkaufskörbchen now launches from the iPhone home screen with full touch support, English/German language switching, and real-time sync with your Android devices.

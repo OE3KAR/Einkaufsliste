@@ -2,15 +2,15 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>basketsync</id>
-    <name>BasketSync</name>
-    <summary>Collaborative family shopping list synced with BasketSync Android</summary>
+    <name>Einkaufskörbchen</name>
+    <summary>Collaborative family shopping list synced with Einkaufskörbchen Android</summary>
     <description><![CDATA[
-BasketSync provides a clean, real-time collaborative shopping list inside Nextcloud that reads and writes the exact same JSON file as the BasketSync Android app.
+Einkaufskörbchen provides a clean, real-time collaborative shopping list inside Nextcloud that reads and writes the exact same JSON file as the Einkaufskörbchen Android app.
 Features include reusable grocery staples, categories, quantity tracking, English & German UI, and mobile-friendly Safari/iOS support.
     ]]></description>
     <version>1.0.0</version>
     <licence>mit</licence>
-    <author>BasketSync</author>
+    <author>Einkaufskörbchen</author>
     <namespace>BasketSync</namespace>
     <category>organization</category>
     <dependencies>
@@ -19,7 +19,7 @@ Features include reusable grocery staples, categories, quantity tracking, Englis
     <navigations>
         <navigation>
             <id>basketsync</id>
-            <name>BasketSync</name>
+            <name>Einkaufskörbchen</name>
             <route>basketsync.page.index</route>
         </navigation>
     </navigations>

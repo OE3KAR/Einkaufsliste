@@ -1,12 +1,12 @@
-# BasketSync Developer Guide
+# Einkaufskörbchen Developer Guide
 
-This document explains the architecture, sync protocol, data contracts, and customization points of **BasketSync** so developers can easily modify, extend, or debug both the Android client and its companion Nextcloud server app.
+This document explains the architecture, sync protocol, data contracts, and customization points of **Einkaufskörbchen** so developers can easily modify, extend, or debug both the Android client and its companion Nextcloud server app.
 
 ---
 
 ## 1. Architecture Overview
 
-BasketSync uses a clean **MVVM + Repository** architecture on Android with **no local list database**—Nextcloud WebDAV is the single source of truth for list state, while **Jetpack DataStore Preferences** persists only connection settings and user preferences.
+Einkaufskörbchen uses a clean **MVVM + Repository** architecture on Android with **no local list database**—Nextcloud WebDAV is the single source of truth for list state, while **Jetpack DataStore Preferences** persists only connection settings and user preferences.
 
 ```text
 app/src/main/java/com/example/

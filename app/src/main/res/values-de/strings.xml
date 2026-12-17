@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BasketSync</string>
+    <string name="app_name">Einkaufskörbchen</string>
 
     <!-- Navigation -->
     <string name="nav_list">Einkaufsliste</string>
@@ -139,7 +139,7 @@
     <string name="cd_decrease_item_qty">Menge von %1$s verringern</string>
     <string name="cd_increase_item_qty">Menge von %1$s erhöhen</string>
     <string name="cd_empty_basket_art">Illustration frischer Lebensmittel in einer Einkaufstasche</string>
-    <string name="cd_nextcloud_hero_art">BasketSync Einkaufstaschen-Illustration</string>
+    <string name="cd_nextcloud_hero_art">Einkaufskörbchen Einkaufstaschen-Illustration</string>
     <string name="cd_remove_favorite">Favorit entfernen</string>
     <string name="cd_mark_favorite">Als Favorit markieren</string>
     <string name="cd_unfavorite_item">%1$s aus Favoriten entfernen</string>

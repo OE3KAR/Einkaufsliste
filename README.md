@@ -1,4 +1,4 @@
-# BasketSync
+# Einkaufskörbchen
 
 A clean, modern collaborative grocery & shopping list built for **Android (including AOSP devices)** and synced directly with your own **Nextcloud** server—with a companion native **Nextcloud server app** in [`nextcloud-app/`](nextcloud-app/INSTALLATION.md) so iPhone, iPad, and desktop family members can edit the exact same list simultaneously.
 
@@ -57,7 +57,7 @@ To let Apple family members edit the same list natively inside Nextcloud (and pi
 ## How to Use
 
 ### 1. Connect to Your Nextcloud Server
-1. Open **BasketSync** on your Android device.
+1. Open **Einkaufskörbchen** on your Android device.
 2. Enter your **Nextcloud Server URL** (e.g., `https://cloud.example.com`).
 3. Sign in using either:
    - **Sign in via Browser (Nextcloud):** Opens your Nextcloud login page and automatically creates an App Password, **or**
@@ -67,11 +67,11 @@ To let Apple family members edit the same list natively inside Nextcloud (and pi
 
 ### 2. Share with Family Members
 1. Open **Nextcloud Files** in your browser and share the folder containing the list (e.g. `/ShoppingList`) with your family members (**Can edit** permission).
-2. Have each family member install BasketSync (or open the Nextcloud web app) and set the same **Shared List File Path** (e.g. `/ShoppingList/family-groceries.json`).
+2. Have each family member install Einkaufskörbchen (or open the Nextcloud web app) and set the same **Shared List File Path** (e.g. `/ShoppingList/family-groceries.json`).
 3. Changes appear automatically every few seconds (adjustable under **Nextcloud → Live Sync Interval**).
 
 ### 3. Daily Shopping Workflow
-- **Quick Add:** Type an item name (e.g., `Oat Milk` or `Hafermilch`) and press Enter/Add—BasketSync guesses its category automatically and saves it for future reuse.
+- **Quick Add:** Type an item name (e.g., `Oat Milk` or `Hafermilch`) and press Enter/Add—Einkaufskörbchen guesses its category automatically and saves it for future reuse.
 - **Detailed Add / Edit:** Tap the tune icon next to the input (or tap any existing item) to change quantity, unit, category, or notes.
 - **Check Off & Reuse:** Tap the circle next to an item to move it to **In Cart / Im Wagen**. Tap **Reuse** to uncheck all cart items for another trip, or **Clear** to remove them from the active list while keeping them in **Reusable Items**.
 - **One-Tap Reuse:** Use the quick suggestion chips under the search bar or open the **Reusable Items** (*Vorrat & Favoriten*) tab/pane to star favorites and tap **Add** (`+`) to put staples right back onto the list.

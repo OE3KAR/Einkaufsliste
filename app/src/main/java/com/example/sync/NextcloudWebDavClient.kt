@@ -128,7 +128,7 @@ class NextcloudWebDavClient(
                             return@withContext FetchResult.NotFound
                         }
                         val doc = runCatching { documentAdapter.fromJson(body) }.getOrNull()
-                            ?: return@withContext FetchResult.Error("Remote list file is not valid BasketSync JSON.")
+                            ?: return@withContext FetchResult.Error("Remote list file is not valid Einkaufskörbchen JSON.")
                         FetchResult.Success(
                             document = doc,
                             etag = response.header("ETag"),
@@ -242,7 +242,7 @@ class NextcloudWebDavClient(
             val request = Request.Builder()
                 .url(url)
                 .post(ByteArray(0).toRequestBody(null))
-                .header("User-Agent", "BasketSync Android")
+                .header("User-Agent", "Einkaufskoerbchen Android")
                 .build()
 
             try {

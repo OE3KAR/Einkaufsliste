@@ -10,5 +10,5 @@ $lang = $_['lang'] ?? 'en';
      data-display-name="<?php p($displayName); ?>"
      data-file-path="<?php p($filePath); ?>"
      data-lang="<?php p($lang); ?>">
-    <div class="bs-loading">Loading BasketSync…</div>
+    <div class="bs-loading">Loading Einkaufskörbchen…</div>
 </div>

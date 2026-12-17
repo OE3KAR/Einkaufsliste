@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "BasketSync"
+rootProject.name = "Einkaufskörbchen"
 
 include(":app")
