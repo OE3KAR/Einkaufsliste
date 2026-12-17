@@ -1,0 +1,6 @@
+{
+  "name": "BasketSync",
+  "description": "Collaborative Nextcloud shopping list with reusable pantry items, categories, quantities, and real-time family sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
