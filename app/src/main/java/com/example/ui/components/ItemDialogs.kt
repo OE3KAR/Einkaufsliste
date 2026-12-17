@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -65,12 +64,16 @@ fun ShoppingItemEditorDialog(
     ) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
+    val activeLocale = LocalConfiguration.current.locales[0]
+    val unitsList = remember(activeLocale) { GroceryUnits.unitsForLocale(activeLocale) }
+    val defaultUnit = remember(activeLocale) { GroceryUnits.defaultPieceUnit(activeLocale) }
+
     var name by remember { mutableStateOf(initialItem?.name ?: initialNamePrefill) }
     var quantityText by remember {
         val q = initialItem?.quantity ?: 1.0
         mutableStateOf(if (q % 1.0 == 0.0) q.toInt().toString() else q.toString())
     }
-    var unit by remember { mutableStateOf(initialItem?.unit ?: "pcs") }
+    var unit by remember { mutableStateOf(initialItem?.unit ?: defaultUnit) }
     var category by remember {
         mutableStateOf(
             initialItem?.categoryEnum
@@ -123,13 +126,13 @@ fun ShoppingItemEditorDialog(
                 ) {
                     IconButton(
                         onClick = {
-                            val current = quantityText.toDoubleOrNull() ?: 1.0
+                            val current = quantityText.replace(',', '.').toDoubleOrNull() ?: 1.0
                             val next = (current - 1.0).coerceAtLeast(0.5)
                             quantityText = if (next % 1.0 == 0.0) next.toInt().toString() else next.toString()
                         },
                         modifier = Modifier.testTag("dialog_qty_minus"),
                     ) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease quantity")
+                        Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.cd_decrease_qty))
                     }
 
                     OutlinedTextField(
@@ -145,13 +148,13 @@ fun ShoppingItemEditorDialog(
 
                     IconButton(
                         onClick = {
-                            val current = quantityText.toDoubleOrNull() ?: 1.0
+                            val current = quantityText.replace(',', '.').toDoubleOrNull() ?: 1.0
                             val next = current + 1.0
                             quantityText = if (next % 1.0 == 0.0) next.toInt().toString() else next.toString()
                         },
                         modifier = Modifier.testTag("dialog_qty_plus"),
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Increase quantity")
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.cd_increase_qty))
                     }
                 }
 
@@ -163,7 +166,7 @@ fun ShoppingItemEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    GroceryUnits.commonUnits.forEach { u ->
+                    unitsList.forEach { u ->
                         FilterChip(
                             selected = unit.equals(u, ignoreCase = true),
                             onClick = { unit = u },
@@ -195,7 +198,7 @@ fun ShoppingItemEditorDialog(
                                     modifier = Modifier.size(16.dp),
                                 )
                             },
-                            label = { Text(cat.displayName) },
+                            label = { Text(stringResource(cat.labelRes)) },
                         )
                     }
                 }
@@ -279,12 +282,16 @@ fun PantryItemEditorDialog(
     ) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
+    val activeLocale = LocalConfiguration.current.locales[0]
+    val unitsList = remember(activeLocale) { GroceryUnits.unitsForLocale(activeLocale) }
+    val defaultUnit = remember(activeLocale) { GroceryUnits.defaultPieceUnit(activeLocale) }
+
     var name by remember { mutableStateOf(initialItem?.name ?: "") }
     var quantityText by remember {
         val q = initialItem?.defaultQuantity ?: 1.0
         mutableStateOf(if (q % 1.0 == 0.0) q.toInt().toString() else q.toString())
     }
-    var unit by remember { mutableStateOf(initialItem?.defaultUnit ?: "pcs") }
+    var unit by remember { mutableStateOf(initialItem?.defaultUnit ?: defaultUnit) }
     var category by remember { mutableStateOf(initialItem?.categoryEnum ?: GroceryCategory.OTHER) }
     var categoryManuallyPicked by remember { mutableStateOf(initialItem != null) }
     var note by remember { mutableStateOf(initialItem?.defaultNote ?: "") }
@@ -299,14 +306,22 @@ fun PantryItemEditorDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = if (initialItem == null) "New Reusable Item" else stringResource(R.string.title_edit_pantry_item),
+                    text = if (initialItem == null) {
+                        stringResource(R.string.title_new_pantry_item)
+                    } else {
+                        stringResource(R.string.title_edit_pantry_item)
+                    },
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { isFavorite = !isFavorite }) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                        contentDescription = if (isFavorite) "Remove favorite" else "Mark favorite",
+                        contentDescription = if (isFavorite) {
+                            stringResource(R.string.cd_remove_favorite)
+                        } else {
+                            stringResource(R.string.cd_mark_favorite)
+                        },
                         tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -336,7 +351,7 @@ fun PantryItemEditorDialog(
                 OutlinedTextField(
                     value = quantityText,
                     onValueChange = { quantityText = it },
-                    label = { Text("Default quantity") },
+                    label = { Text(stringResource(R.string.label_default_quantity)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -347,7 +362,7 @@ fun PantryItemEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    GroceryUnits.commonUnits.forEach { u ->
+                    unitsList.forEach { u ->
                         FilterChip(
                             selected = unit.equals(u, ignoreCase = true),
                             onClick = { unit = u },
@@ -376,7 +391,7 @@ fun PantryItemEditorDialog(
                                     modifier = Modifier.size(16.dp),
                                 )
                             },
-                            label = { Text(cat.displayName) },
+                            label = { Text(stringResource(cat.labelRes)) },
                         )
                     }
                 }
@@ -384,7 +399,7 @@ fun PantryItemEditorDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Default note (optional)") },
+                    label = { Text(stringResource(R.string.label_default_note)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -398,7 +413,7 @@ fun PantryItemEditorDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Remove from Reusable Items",
+                            text = stringResource(R.string.action_remove_reusable),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -433,12 +448,12 @@ fun RenameListDialog(
     var name by remember { mutableStateOf(currentName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename Shared List", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.title_rename_list), style = MaterialTheme.typography.headlineSmall) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("List name") },
+                label = { Text(stringResource(R.string.label_list_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )

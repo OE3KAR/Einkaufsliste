@@ -1,5 +1,7 @@
 package com.example.ui
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudSync
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.ShoppingBasket
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,15 +42,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.AppLanguage
 import com.example.sync.SyncStatus
 import com.example.ui.screens.NextcloudConnectScreen
 import com.example.ui.screens.PantryPane
 import com.example.ui.screens.ShoppingListPane
+import java.util.Locale
 
 private enum class LayoutWidthClass {
     COMPACT,
@@ -63,10 +68,50 @@ fun BasketSyncApp(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val baseContext = LocalContext.current
+    val baseConfig = LocalConfiguration.current
+
+    val localizedContextAndConfig = remember(uiState.config.appLanguage, baseContext, baseConfig) {
+        applyAppLanguage(baseContext, baseConfig, uiState.config.appLanguage)
+    }
+
+    CompositionLocalProvider(
+        LocalContext provides localizedContextAndConfig.first,
+        LocalConfiguration provides localizedContextAndConfig.second,
+    ) {
+        BasketSyncAppContent(
+            uiState = uiState,
+            viewModel = viewModel,
+            modifier = modifier,
+        )
+    }
+}
+
+private fun applyAppLanguage(
+    context: Context,
+    configuration: Configuration,
+    language: AppLanguage,
+): Pair<Context, Configuration> {
+    if (language == AppLanguage.SYSTEM || language.tag.isBlank()) {
+        return context to configuration
+    }
+    val targetLocale = Locale.forLanguageTag(language.tag)
+    val updatedConfig = Configuration(configuration).apply {
+        setLocale(targetLocale)
+    }
+    val localizedContext = context.createConfigurationContext(updatedConfig)
+    return localizedContext to updatedConfig
+}
+
+@Composable
+private fun BasketSyncAppContent(
+    uiState: ShoppingUiState,
+    viewModel: ShoppingViewModel,
+    modifier: Modifier = Modifier,
+) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.LIST) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Surface toasts and live remote collaborator updates in Snackbar
     LaunchedEffect(uiState.toastMessage) {
         uiState.toastMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -92,6 +137,7 @@ fun BasketSyncApp(
                 onTestConnection = viewModel::testNextcloudConnection,
                 onSaveAndConnect = viewModel::saveAndConnect,
                 onUpdatePreferences = viewModel::updateSyncPreferences,
+                onSelectLanguage = viewModel::setAppLanguage,
                 onStartBrowserLogin = viewModel::startBrowserLoginFlow,
                 onCancelBrowserLogin = viewModel::cancelBrowserLoginFlow,
                 onSyncNow = viewModel::syncNow,
@@ -197,7 +243,7 @@ fun BasketSyncApp(
                                     contentDescription = stringResource(R.string.nav_list),
                                 )
                             },
-                            label = { Text("List") },
+                            label = { Text(stringResource(R.string.nav_rail_list)) },
                             modifier = Modifier.testTag("rail_item_list"),
                         )
                         if (widthClass == LayoutWidthClass.MEDIUM) {
@@ -214,7 +260,7 @@ fun BasketSyncApp(
                                         contentDescription = stringResource(R.string.nav_pantry),
                                     )
                                 },
-                                label = { Text("Reusable") },
+                                label = { Text(stringResource(R.string.nav_rail_pantry)) },
                                 modifier = Modifier.testTag("rail_item_pantry"),
                             )
                         }
@@ -231,7 +277,7 @@ fun BasketSyncApp(
                                     contentDescription = stringResource(R.string.nav_sync),
                                 )
                             },
-                            label = { Text("Nextcloud") },
+                            label = { Text(stringResource(R.string.nav_rail_sync)) },
                             modifier = Modifier.testTag("rail_item_sync"),
                         )
                     }
@@ -246,6 +292,7 @@ fun BasketSyncApp(
                                 onTestConnection = viewModel::testNextcloudConnection,
                                 onSaveAndConnect = viewModel::saveAndConnect,
                                 onUpdatePreferences = viewModel::updateSyncPreferences,
+                                onSelectLanguage = viewModel::setAppLanguage,
                                 onStartBrowserLogin = viewModel::startBrowserLoginFlow,
                                 onCancelBrowserLogin = viewModel::cancelBrowserLoginFlow,
                                 onSyncNow = viewModel::syncNow,
@@ -253,7 +300,6 @@ fun BasketSyncApp(
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
-                            // Two-pane desktop/tablet layout: Shopping List + Reusable Items side-by-side
                             ShoppingListPane(
                                 uiState = uiState,
                                 onQuickAddQueryChange = viewModel::setQuickAddQuery,
@@ -342,6 +388,7 @@ fun BasketSyncApp(
                                         onTestConnection = viewModel::testNextcloudConnection,
                                         onSaveAndConnect = viewModel::saveAndConnect,
                                         onUpdatePreferences = viewModel::updateSyncPreferences,
+                                        onSelectLanguage = viewModel::setAppLanguage,
                                         onStartBrowserLogin = viewModel::startBrowserLoginFlow,
                                         onCancelBrowserLogin = viewModel::cancelBrowserLoginFlow,
                                         onSyncNow = viewModel::syncNow,

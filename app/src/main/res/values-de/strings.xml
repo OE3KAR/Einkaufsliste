@@ -1,0 +1,152 @@
+<resources>
+    <string name="app_name">BasketSync</string>
+
+    <!-- Navigation -->
+    <string name="nav_list">Einkaufsliste</string>
+    <string name="nav_pantry">Vorrat &amp; Favoriten</string>
+    <string name="nav_sync">Nextcloud</string>
+    <string name="nav_rail_list">Liste</string>
+    <string name="nav_rail_pantry">Vorrat</string>
+    <string name="nav_rail_sync">Nextcloud</string>
+
+    <!-- Common Actions -->
+    <string name="action_sync_now">Jetzt synchronisieren</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_new">Neu</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_fix">Beheben</string>
+    <string name="action_clear">Leeren</string>
+    <string name="action_reuse">Wiederverwenden</string>
+    <string name="action_add_first_item">Ersten Artikel hinzufügen</string>
+    <string name="action_connect">Verbinden &amp; Synchronisieren</string>
+    <string name="action_disconnect">Trennen</string>
+    <string name="action_test_connection">Verbindung testen</string>
+    <string name="action_login_flow">Im Browser anmelden (Nextcloud)</string>
+    <string name="action_save_sync_prefs">Sync-Einstellungen speichern</string>
+    <string name="action_remove_reusable">Aus Vorlagen entfernen</string>
+
+    <!-- Categories -->
+    <string name="cat_produce">Obst &amp; Gemüse</string>
+    <string name="cat_dairy">Milch &amp; Eier</string>
+    <string name="cat_bakery">Bäckerei</string>
+    <string name="cat_meat">Fleisch &amp; Fisch</string>
+    <string name="cat_pantry">Vorratsschrank</string>
+    <string name="cat_frozen">Tiefkühl</string>
+    <string name="cat_beverages">Getränke</string>
+    <string name="cat_household">Haushalt</string>
+    <string name="cat_personal">Drogerie</string>
+    <string name="cat_other">Sonstiges</string>
+    <string name="filter_all_count">Alle (%1$d)</string>
+
+    <!-- Shopping List -->
+    <string name="default_list_name">Familieneinkauf</string>
+    <string name="hint_quick_add">Artikel hinzufügen (z. B. Hafermilch)…</string>
+    <string name="section_in_cart">Im Wagen</string>
+    <string name="section_to_buy">Zu kaufen</string>
+    <string name="empty_list_title">Dein Korb ist leer</string>
+    <string name="empty_list_subtitle">Tippe oben einen Artikel ein oder wähle eine gespeicherte Vorlage für den Einkauf.</string>
+    <string name="label_by_author">von %1$s</string>
+
+    <!-- Reusable Items / Pantry -->
+    <string name="hint_search_pantry">Gespeicherte Artikel durchsuchen…</string>
+    <string name="pantry_subtitle">Tippe auf +, um Artikel ohne Tippen wiederzuverwenden</string>
+    <string name="empty_pantry_title">Noch keine Vorlagen</string>
+    <string name="empty_pantry_subtitle">Jeder hinzugefügte Artikel wird hier automatisch gespeichert und lässt sich später mit einem Tipp wieder hinzufügen.</string>
+    <string name="pantry_used_count">%1$d× genutzt</string>
+
+    <!-- Item Dialogs -->
+    <string name="title_add_item">Artikel hinzufügen</string>
+    <string name="title_edit_item">Artikel bearbeiten</string>
+    <string name="title_new_pantry_item">Neue Artikelvorlage</string>
+    <string name="title_edit_pantry_item">Vorlage bearbeiten</string>
+    <string name="title_rename_list">Geteilte Liste umbenennen</string>
+    <string name="label_list_name">Listenname</string>
+    <string name="label_quantity">Menge</string>
+    <string name="label_default_quantity">Standardmenge</string>
+    <string name="label_unit">Einheit</string>
+    <string name="label_category">Kategorie</string>
+    <string name="label_note">Notiz (optional)</string>
+    <string name="label_default_note">Standardnotiz (optional)</string>
+    <string name="label_item_name">Artikelname</string>
+    <string name="label_save_to_reusable">Als Vorlage speichern</string>
+
+    <!-- Nextcloud & Collaboration -->
+    <string name="title_connect_nextcloud">Mit Nextcloud verbinden</string>
+    <string name="subtitle_connect_nextcloud">Deine Einkaufsliste liegt direkt auf deinem Nextcloud-Server, sodass alle Geräte und Familienmitglieder in Echtzeit synchron bleiben.</string>
+    <string name="title_nextcloud_server">Nextcloud-Server</string>
+    <string name="title_sync_settings">Geteilte Liste &amp; Sync-Einstellungen</string>
+    <string name="title_server_credentials">Server-Zugangsdaten</string>
+    <string name="label_server_url">Nextcloud-Server-URL</string>
+    <string name="hint_server_url">https://cloud.beispiel.de</string>
+    <string name="label_username">Benutzername</string>
+    <string name="label_app_password">App-Passwort</string>
+    <string name="label_or_app_password">  oder App-Passwort  </string>
+    <string name="label_remote_path">Dateipfad der geteilten Liste</string>
+    <string name="hint_remote_path">/ShoppingList/family-groceries.json</string>
+    <string name="helper_remote_path">Teile diesen Ordner oder diese JSON-Datei in Nextcloud mit Familienmitgliedern, um gemeinsam in Echtzeit zu bearbeiten.</string>
+    <string name="label_display_name">Dein Name (für Familiensync)</string>
+    <string name="hint_display_name">z. B. Alex</string>
+    <string name="label_poll_interval">Live-Sync-Intervall</string>
+    <string name="section_collaborators">Familienmitglieder</string>
+    <string name="collaborators_empty_hint">Teile %1$s in Nextcloud-Dateien mit deiner Familie, damit alle gleichzeitig bearbeiten können.</string>
+    <string name="collaborator_active">Aktiv %1$s</string>
+    <string name="last_synced_label">Zuletzt synchronisiert %1$s</string>
+    <string name="browser_login_waiting">Anmeldung im Browser abschließen…</string>
+    <string name="testing_connection">WebDAV-Verbindung wird getestet…</string>
+    <string name="webdav_verified">WebDAV bestätigt</string>
+    <string name="webdav_verified_version">WebDAV bestätigt (Nextcloud %1$s)</string>
+
+    <!-- Language Preference -->
+    <string name="label_app_language">App-Sprache</string>
+    <string name="lang_system">Systemstandard</string>
+    <string name="lang_english">English</string>
+    <string name="lang_german">Deutsch</string>
+
+    <!-- Sync Status & Relative Time -->
+    <string name="status_connected">Nextcloud Live</string>
+    <string name="status_connected_active">Nextcloud Live • %1$d aktiv</string>
+    <string name="status_syncing">Synchronisiere…</string>
+    <string name="status_not_connected">Nicht verbunden</string>
+    <string name="status_auth_error">Anmeldefehler</string>
+    <string name="status_error">Sync-Problem</string>
+    <string name="time_never">nie</string>
+    <string name="time_just_now">gerade eben</string>
+    <string name="time_seconds_ago">vor %1$d Sek.</string>
+    <string name="time_minutes_ago">vor %1$d Min.</string>
+
+    <!-- Toasts & Live Updates -->
+    <string name="toast_cleared_checked">Abgehakte Artikel geleert (weiterhin unter Vorlagen gespeichert)</string>
+    <string name="toast_added_to_list">%1$s zur Einkaufsliste hinzugefügt</string>
+    <string name="toast_connected">Mit Nextcloud verbunden</string>
+    <string name="toast_sync_updated">Sync-Einstellungen aktualisiert</string>
+    <string name="toast_signed_in_as">Angemeldet als %1$s</string>
+    <string name="remote_removed_item">%1$s hat %2$s entfernt</string>
+    <string name="remote_checked_item">%1$s hat %2$s abgehakt</string>
+    <string name="remote_updated_item">%1$s hat %2$s aktualisiert</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_rename_list">Liste umbenennen</string>
+    <string name="cd_grouped_view">Nach Kategorie gruppiert</string>
+    <string name="cd_flat_view">Einfache Listenansicht</string>
+    <string name="cd_add_detailed">Mit Menge und Kategorie hinzufügen</string>
+    <string name="cd_toggle_checked">Abgehakte Artikel umschalten</string>
+    <string name="cd_checked">Abgehakt</string>
+    <string name="cd_decrease_qty">Menge verringern</string>
+    <string name="cd_increase_qty">Menge erhöhen</string>
+    <string name="cd_decrease_item_qty">Menge von %1$s verringern</string>
+    <string name="cd_increase_item_qty">Menge von %1$s erhöhen</string>
+    <string name="cd_empty_basket_art">Illustration frischer Lebensmittel in einer Einkaufstasche</string>
+    <string name="cd_nextcloud_hero_art">BasketSync Einkaufstaschen-Illustration</string>
+    <string name="cd_remove_favorite">Favorit entfernen</string>
+    <string name="cd_mark_favorite">Als Favorit markieren</string>
+    <string name="cd_unfavorite_item">%1$s aus Favoriten entfernen</string>
+    <string name="cd_favorite_item">%1$s als Favorit markieren</string>
+    <string name="cd_edit_item">%1$s bearbeiten</string>
+    <string name="cd_hide_password">Passwort verbergen</string>
+    <string name="cd_show_password">Passwort anzeigen</string>
+    <string name="cd_sync_status">Sync-Status: %1$s</string>
+    <string name="cd_active_member">Aktives Familienmitglied: %1$s</string>
+</resources>

@@ -1,12 +1,18 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
+import com.example.data.AppLanguage
 import com.example.data.ConfigStore
 import com.example.data.NextcloudConfig
 import com.example.model.CollaboratorPresence
 import com.example.model.GroceryCategory
+import com.example.model.GroceryUnits
 import com.example.model.ReusableItem
 import com.example.model.ShoppingItem
 import com.example.model.ShoppingListDocument
@@ -14,6 +20,7 @@ import com.example.model.SmartCategoryClassifier
 import com.example.sync.ConnectionTestResult
 import com.example.sync.LoginFlowV2InitResponse
 import com.example.sync.NextcloudWebDavClient
+import com.example.sync.RemoteChangeType
 import com.example.sync.ShoppingDocumentMutations
 import com.example.sync.ShoppingRepository
 import com.example.sync.SyncStatus
@@ -26,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 enum class AppDestination {
     LIST,
@@ -123,7 +131,40 @@ data class ShoppingUiState(
 class ShoppingViewModel(application: Application) : AndroidViewModel(application) {
     private val configStore = ConfigStore(application.applicationContext)
     private val webDavClient = NextcloudWebDavClient()
-    private val repository = ShoppingRepository(webDavClient)
+    private val repository = ShoppingRepository(
+        client = webDavClient,
+        currentLocale = { activeLocale() },
+        defaultListNameProvider = { localizedString(R.string.default_list_name) },
+        remoteUpdateFormatter = { type, author, item ->
+            val resId = when (type) {
+                RemoteChangeType.REMOVED -> R.string.remote_removed_item
+                RemoteChangeType.CHECKED -> R.string.remote_checked_item
+                RemoteChangeType.UPDATED -> R.string.remote_updated_item
+            }
+            localizedString(resId, author, item)
+        },
+    )
+
+    private var currentConfig = NextcloudConfig()
+
+    private fun activeLocale(): Locale {
+        val tag = currentConfig.appLanguage.tag
+        return if (tag.isBlank()) Locale.getDefault() else Locale.forLanguageTag(tag)
+    }
+
+    private fun localizedContext(): Context {
+        val app = getApplication<Application>()
+        val tag = currentConfig.appLanguage.tag
+        if (tag.isBlank()) return app
+        val config = Configuration(app.resources.configuration)
+        config.setLocale(Locale.forLanguageTag(tag))
+        return app.createConfigurationContext(config)
+    }
+
+    private fun localizedString(@StringRes resId: Int, vararg args: Any): String {
+        val ctx = localizedContext()
+        return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
 
     private val _selectedCategory = MutableStateFlow<GroceryCategory?>(null)
     private val _groupByCategory = MutableStateFlow(true)
@@ -135,7 +176,6 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     private val _loginFlow = MutableStateFlow<LoginFlowUiState>(LoginFlowUiState.Idle)
     private val _toastMessage = MutableStateFlow<String?>(null)
 
-    private var currentConfig = NextcloudConfig()
     private var pollingJob: Job? = null
     private var loginPollJob: Job? = null
 
@@ -257,7 +297,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         addItem(
             name = raw,
             quantity = 1.0,
-            unit = "pcs",
+            unit = GroceryUnits.defaultPieceUnit(activeLocale()),
             category = guessedCategory,
             note = "",
             saveToReusable = true,
@@ -447,7 +487,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                     }
                 )
             }
-            _toastMessage.value = "Cleared checked items (still saved in Reusable Items)"
+            _toastMessage.value = localizedString(R.string.toast_cleared_checked)
         }
     }
 
@@ -485,7 +525,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                     now = now,
                 )
             }
-            _toastMessage.value = "Added ${reusable.name} to Shopping List"
+            _toastMessage.value = localizedString(R.string.toast_added_to_list, reusable.name)
         }
     }
 
@@ -608,7 +648,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                 is ConnectionTestResult.Success -> {
                     _connectionTest.value = ConnectionTestUiState.Success(res.serverVersion)
                     configStore.saveConfig(candidate)
-                    _toastMessage.value = "Connected to Nextcloud"
+                    _toastMessage.value = localizedString(R.string.toast_connected)
                 }
                 is ConnectionTestResult.Failure -> {
                     _connectionTest.value = ConnectionTestUiState.Error(res.message)
@@ -617,15 +657,27 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun updateSyncPreferences(remoteFilePath: String, displayName: String, pollIntervalSeconds: Int) {
+    fun updateSyncPreferences(
+        remoteFilePath: String,
+        displayName: String,
+        pollIntervalSeconds: Int,
+        appLanguage: AppLanguage,
+    ) {
         viewModelScope.launch {
             val updated = currentConfig.copy(
                 remoteFilePath = remoteFilePath,
                 displayName = displayName,
                 pollIntervalSeconds = pollIntervalSeconds,
+                appLanguage = appLanguage,
             )
             configStore.saveConfig(updated)
-            _toastMessage.value = "Sync settings updated"
+            _toastMessage.value = localizedString(R.string.toast_sync_updated)
+        }
+    }
+
+    fun setAppLanguage(appLanguage: AppLanguage) {
+        viewModelScope.launch {
+            configStore.saveLanguage(appLanguage)
         }
     }
 
@@ -685,7 +737,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                     configStore.saveConfig(newConfig)
                     _loginFlow.value = LoginFlowUiState.Idle
                     _connectionTest.value = ConnectionTestUiState.Success(null)
-                    _toastMessage.value = "Signed in as ${creds.loginName}"
+                    _toastMessage.value = localizedString(R.string.toast_signed_in_as, creds.loginName)
                     return@launch
                 }
             }

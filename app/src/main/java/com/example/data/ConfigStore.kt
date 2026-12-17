@@ -23,6 +23,7 @@ class ConfigStore(private val context: Context) {
         val REMOTE_FILE_PATH = stringPreferencesKey("remote_file_path")
         val DISPLAY_NAME = stringPreferencesKey("display_name")
         val POLL_INTERVAL_SECONDS = intPreferencesKey("poll_interval_seconds")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val configFlow: Flow<NextcloudConfig> = context.nextcloudDataStore.data.map { prefs ->
@@ -34,6 +35,7 @@ class ConfigStore(private val context: Context) {
             displayName = prefs[Keys.DISPLAY_NAME] ?: "",
             pollIntervalSeconds = prefs[Keys.POLL_INTERVAL_SECONDS]
                 ?: NextcloudConfig.DEFAULT_POLL_INTERVAL_SECONDS,
+            appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE]),
         )
     }
 
@@ -45,6 +47,13 @@ class ConfigStore(private val context: Context) {
             prefs[Keys.REMOTE_FILE_PATH] = config.normalizedRemotePath
             prefs[Keys.DISPLAY_NAME] = config.displayName.trim()
             prefs[Keys.POLL_INTERVAL_SECONDS] = config.pollIntervalSeconds.coerceIn(2, 60)
+            prefs[Keys.APP_LANGUAGE] = config.appLanguage.tag
+        }
+    }
+
+    suspend fun saveLanguage(language: AppLanguage) {
+        context.nextcloudDataStore.edit { prefs ->
+            prefs[Keys.APP_LANGUAGE] = language.tag
         }
     }
 

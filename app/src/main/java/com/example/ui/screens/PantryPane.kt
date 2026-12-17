@@ -93,7 +93,7 @@ fun PantryPane(
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(
-                    text = "Tap + to reuse staples without re-typing",
+                    text = stringResource(R.string.pantry_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -106,7 +106,7 @@ fun PantryPane(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("New")
+                Text(stringResource(R.string.action_new))
             }
         }
 
@@ -218,6 +218,8 @@ private fun ReusableItemCard(
     onEdit: () -> Unit,
 ) {
     val accent = item.categoryEnum.accentColor()
+    val categoryName = stringResource(item.categoryEnum.labelRes)
+    val usedCountText = stringResource(R.string.pantry_used_count, item.useCount)
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -238,7 +240,11 @@ private fun ReusableItemCard(
             ) {
                 Icon(
                     imageVector = if (item.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                    contentDescription = if (item.isFavorite) "Unfavorite ${item.name}" else "Favorite ${item.name}",
+                    contentDescription = if (item.isFavorite) {
+                        stringResource(R.string.cd_unfavorite_item, item.name)
+                    } else {
+                        stringResource(R.string.cd_favorite_item, item.name)
+                    },
                     tint = if (item.isFavorite) {
                         MaterialTheme.colorScheme.tertiary
                     } else {
@@ -272,9 +278,9 @@ private fun ReusableItemCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 val qtyLabel = GroceryUnits.formatQuantity(item.defaultQuantity, item.defaultUnit)
-                val usedLabel = if (item.useCount > 0) " • Used ${item.useCount}x" else ""
+                val usedLabel = if (item.useCount > 0) " • $usedCountText" else ""
                 Text(
-                    text = "$qtyLabel • ${item.categoryEnum.displayName}$usedLabel",
+                    text = "$qtyLabel • $categoryName$usedLabel",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -285,7 +291,7 @@ private fun ReusableItemCard(
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,
-                    contentDescription = "Edit ${item.name}",
+                    contentDescription = stringResource(R.string.cd_edit_item, item.name),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
@@ -314,7 +320,7 @@ private fun ReusableItemCard(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = if (isAlreadyOnList) "+1" else "Add",
+                    text = if (isAlreadyOnList) "+1" else stringResource(R.string.action_add),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }

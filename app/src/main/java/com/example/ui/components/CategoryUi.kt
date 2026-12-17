@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.BakeryDining
 import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Egg
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.SetMeal
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -45,10 +43,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.CollaboratorPresence
 import com.example.model.GroceryCategory
 import com.example.sync.SyncStatus
@@ -112,7 +112,7 @@ fun CategoryFilterRow(
             FilterChip(
                 selected = selectedCategory == null,
                 onClick = { onSelectCategory(null) },
-                label = { Text("All ($totalCount)") },
+                label = { Text(stringResource(R.string.filter_all_count, totalCount)) },
                 modifier = Modifier.testTag("filter_category_all"),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -124,6 +124,7 @@ fun CategoryFilterRow(
             val count = categoryCounts[category] ?: 0
             if (count > 0 || selectedCategory == category) {
                 val accent = category.accentColor()
+                val categoryLabel = stringResource(category.labelRes)
                 FilterChip(
                     selected = selectedCategory == category,
                     onClick = {
@@ -142,7 +143,7 @@ fun CategoryFilterRow(
                         )
                     },
                     label = {
-                        Text(if (count > 0) "${category.displayName} ($count)" else category.displayName)
+                        Text(if (count > 0) "$categoryLabel ($count)" else categoryLabel)
                     },
                     modifier = Modifier.testTag("filter_category_${category.name.lowercase()}"),
                     colors = FilterChipDefaults.filterChipColors(
@@ -164,30 +165,39 @@ fun LiveSyncStatusPill(
 ) {
     val (label, dotColor, containerColor) = when (syncStatus) {
         is SyncStatus.Disconnected -> Triple(
-            "Not connected",
+            stringResource(R.string.status_not_connected),
             StatusOffline,
             MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
         )
         is SyncStatus.Syncing -> Triple(
-            "Syncing…",
+            stringResource(R.string.status_syncing),
             StatusSyncing,
             MaterialTheme.colorScheme.secondaryContainer,
         )
         is SyncStatus.Synced -> {
-            val suffix = if (collaboratorCount > 1) " • $collaboratorCount active" else ""
+            val text = if (collaboratorCount > 1) {
+                stringResource(R.string.status_connected_active, collaboratorCount)
+            } else {
+                stringResource(R.string.status_connected)
+            }
             Triple(
-                "Nextcloud Live$suffix",
+                text,
                 StatusOnline,
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
             )
         }
         is SyncStatus.Error -> Triple(
-            if (syncStatus.isAuthError) "Auth Error" else "Sync Issue",
+            if (syncStatus.isAuthError) {
+                stringResource(R.string.status_auth_error)
+            } else {
+                stringResource(R.string.status_error)
+            },
             StatusOffline,
             MaterialTheme.colorScheme.errorContainer,
         )
     }
 
+    val cdText = stringResource(R.string.cd_sync_status, label)
     val animatedContainer by animateColorAsState(targetValue = containerColor, label = "sync_pill_bg")
 
     Surface(
@@ -198,7 +208,7 @@ fun LiveSyncStatusPill(
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .testTag("sync_status_pill")
-            .semantics { contentDescription = "Sync status: $label" },
+            .semantics { contentDescription = cdText },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -265,13 +275,14 @@ fun CollaboratorAvatarStrip(
                 1 -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.secondary
             }
+            val cdMember = stringResource(R.string.cd_active_member, person.displayName)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
                     .background(bg)
-                    .semantics { contentDescription = "Active family member: ${person.displayName}" },
+                    .semantics { contentDescription = cdMember },
             ) {
                 Text(
                     text = initials,
@@ -299,13 +310,14 @@ fun CollaboratorAvatarStrip(
     }
 }
 
+@Composable
 fun formatRelativeTime(timestampMillis: Long): String {
-    if (timestampMillis <= 0L) return "never"
+    if (timestampMillis <= 0L) return stringResource(R.string.time_never)
     val diff = (System.currentTimeMillis() - timestampMillis).coerceAtLeast(0L)
     return when {
-        diff < 15_000L -> "just now"
-        diff < 60_000L -> "${diff / 1000}s ago"
-        diff < 3_600_000L -> "${diff / 60_000}m ago"
+        diff < 15_000L -> stringResource(R.string.time_just_now)
+        diff < 60_000L -> stringResource(R.string.time_seconds_ago, (diff / 1000).toInt())
+        diff < 3_600_000L -> stringResource(R.string.time_minutes_ago, (diff / 60_000).toInt())
         else -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(timestampMillis))
     }
 }

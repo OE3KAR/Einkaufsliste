@@ -1,5 +1,16 @@
 package com.example.data
 
+enum class AppLanguage(val tag: String) {
+    SYSTEM(""),
+    ENGLISH("en"),
+    GERMAN("de");
+
+    companion object {
+        fun fromTag(tag: String?): AppLanguage =
+            entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) } ?: SYSTEM
+    }
+}
+
 data class NextcloudConfig(
     val serverUrl: String = "",
     val username: String = "",
@@ -7,6 +18,7 @@ data class NextcloudConfig(
     val remoteFilePath: String = DEFAULT_REMOTE_PATH,
     val displayName: String = "",
     val pollIntervalSeconds: Int = DEFAULT_POLL_INTERVAL_SECONDS,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
 ) {
     val isConfigured: Boolean
         get() = serverUrl.isNotBlank() && username.isNotBlank() && appPassword.isNotBlank()

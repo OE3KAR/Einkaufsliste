@@ -123,11 +123,26 @@ class ShoppingSyncTests {
     }
 
     @Test
-    fun `smart category classifier assigns expected categories`() {
+    fun `smart category classifier assigns expected categories in english and german`() {
         assertEquals(GroceryCategory.PRODUCE, SmartCategoryClassifier.guessCategory("Organic Bananas"))
         assertEquals(GroceryCategory.DAIRY, SmartCategoryClassifier.guessCategory("Oat Milk"))
         assertEquals(GroceryCategory.BAKERY, SmartCategoryClassifier.guessCategory("Sourdough Loaf"))
         assertEquals(GroceryCategory.HOUSEHOLD, SmartCategoryClassifier.guessCategory("Laundry Detergent"))
+
+        assertEquals(GroceryCategory.PRODUCE, SmartCategoryClassifier.guessCategory("Kartoffeln"))
+        assertEquals(GroceryCategory.DAIRY, SmartCategoryClassifier.guessCategory("Hafermilch"))
+        assertEquals(GroceryCategory.BAKERY, SmartCategoryClassifier.guessCategory("Sauerteigbrot"))
+        assertEquals(GroceryCategory.HOUSEHOLD, SmartCategoryClassifier.guessCategory("Waschmittel"))
+    }
+
+    @Test
+    fun `starter catalog provides localized staples for german locale`() {
+        val germanStaples = com.example.model.StarterCatalog.defaultStaples(
+            now = 1000L,
+            locale = java.util.Locale.GERMAN,
+        )
+        assertTrue(germanStaples.any { it.name == "Milch" && it.defaultUnit == "L" })
+        assertTrue(germanStaples.any { it.name == "Eier" && it.defaultUnit == "Stk." })
     }
 
     @Test

@@ -36,8 +36,8 @@ import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewList
@@ -86,7 +86,6 @@ import com.example.ui.ShoppingUiState
 import com.example.ui.components.CategoryFilterRow
 import com.example.ui.components.CollaboratorAvatarStrip
 import com.example.ui.components.LiveSyncStatusPill
-import com.example.ui.components.PantryItemEditorDialog
 import com.example.ui.components.RenameListDialog
 import com.example.ui.components.ShoppingItemEditorDialog
 import com.example.ui.components.accentColor
@@ -140,7 +139,7 @@ fun ShoppingListPane(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = uiState.document.listName.ifBlank { "Family Groceries" },
+                        text = uiState.document.listName.ifBlank { stringResource(R.string.default_list_name) },
                         style = MaterialTheme.typography.headlineMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -152,7 +151,7 @@ fun ShoppingListPane(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Rename list",
+                            contentDescription = stringResource(R.string.cd_rename_list),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -177,7 +176,11 @@ fun ShoppingListPane(
             ) {
                 Icon(
                     imageVector = if (uiState.groupByCategory) Icons.Rounded.Category else Icons.Rounded.ViewList,
-                    contentDescription = if (uiState.groupByCategory) "Grouped by category" else "Flat list view",
+                    contentDescription = if (uiState.groupByCategory) {
+                        stringResource(R.string.cd_grouped_view)
+                    } else {
+                        stringResource(R.string.cd_flat_view)
+                    },
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -217,7 +220,7 @@ fun ShoppingListPane(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Fix",
+                        text = stringResource(R.string.action_fix),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -275,7 +278,7 @@ fun ShoppingListPane(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Tune,
-                            contentDescription = "Add with quantity and category",
+                            contentDescription = stringResource(R.string.cd_add_detailed),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -449,7 +452,7 @@ fun ShoppingListPane(
                                         } else {
                                             Icons.Rounded.ExpandMore
                                         },
-                                        contentDescription = "Toggle checked section",
+                                        contentDescription = stringResource(R.string.cd_toggle_checked),
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
@@ -469,7 +472,7 @@ fun ShoppingListPane(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Reuse",
+                                        text = stringResource(R.string.action_reuse),
                                         style = MaterialTheme.typography.labelMedium,
                                     )
                                 }
@@ -488,7 +491,7 @@ fun ShoppingListPane(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Clear",
+                                        text = stringResource(R.string.action_clear),
                                         style = MaterialTheme.typography.labelMedium,
                                     )
                                 }
@@ -586,7 +589,7 @@ private fun CategoryGroupHeader(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = category.displayName,
+            text = stringResource(category.labelRes),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -608,6 +611,12 @@ private fun ShoppingItemRow(
     onClick: () -> Unit,
 ) {
     val accent = item.categoryEnum.accentColor()
+    val categoryName = stringResource(item.categoryEnum.labelRes)
+    val byAuthorText = if (item.updatedBy.isNotBlank()) {
+        stringResource(R.string.label_by_author, item.updatedBy)
+    } else {
+        ""
+    }
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
@@ -638,7 +647,6 @@ private fun ShoppingItemRow(
                 .padding(horizontal = 6.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // 48dp accessible check toggle
             IconButton(
                 onClick = onToggleChecked,
                 modifier = Modifier.testTag("checkbox_${item.id}"),
@@ -659,7 +667,7 @@ private fun ShoppingItemRow(
                     if (item.checked) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
-                            contentDescription = "Checked",
+                            contentDescription = stringResource(R.string.cd_checked),
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp),
                         )
@@ -689,8 +697,8 @@ private fun ShoppingItemRow(
                 )
                 val metaParts = buildList {
                     if (item.note.isNotBlank()) add(item.note)
-                    if (showCategoryBadge) add(item.categoryEnum.displayName)
-                    if (item.updatedBy.isNotBlank()) add("by ${item.updatedBy}")
+                    if (showCategoryBadge) add(categoryName)
+                    if (byAuthorText.isNotBlank()) add(byAuthorText)
                 }
                 if (metaParts.isNotEmpty()) {
                     Text(
@@ -703,10 +711,7 @@ private fun ShoppingItemRow(
                 }
             }
 
-            // Inline quantity stepper with 48dp interactive touch targets
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = { onAdjustQuantity(-1.0) },
                     enabled = !item.checked && item.quantity > 0.5,
@@ -714,7 +719,7 @@ private fun ShoppingItemRow(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Remove,
-                        contentDescription = "Decrease ${item.name} quantity",
+                        contentDescription = stringResource(R.string.cd_decrease_item_qty, item.name),
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -738,7 +743,7 @@ private fun ShoppingItemRow(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
-                        contentDescription = "Increase ${item.name} quantity",
+                        contentDescription = stringResource(R.string.cd_increase_item_qty, item.name),
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -765,7 +770,7 @@ private fun EmptyShoppingState(onAddClick: () -> Unit) {
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_market_banner_1797529505706),
-                contentDescription = "Illustration of fresh groceries in a market tote",
+                contentDescription = stringResource(R.string.cd_empty_basket_art),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -790,7 +795,7 @@ private fun EmptyShoppingState(onAddClick: () -> Unit) {
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Add First Item")
+                Text(stringResource(R.string.action_add_first_item))
             }
         }
     }

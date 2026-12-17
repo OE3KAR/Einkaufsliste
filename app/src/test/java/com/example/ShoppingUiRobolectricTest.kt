@@ -138,4 +138,40 @@ class ShoppingUiRobolectricTest {
         composeRule.onNodeWithTag("pantry_reuse_button_staple_bread").performClick()
         assertEquals("staple_bread", reusedItem?.id)
     }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "de")
+    fun `german locale renders german pantry labels`() {
+        val staple = ReusableItem(
+            id = "staple_milk",
+            name = "Milch",
+            defaultQuantity = 1.0,
+            defaultUnit = "L",
+            category = GroceryCategory.DAIRY.name,
+            useCount = 4,
+        )
+        val state = ShoppingUiState(
+            config = NextcloudConfig("https://cloud.example.com", "alex", "pw"),
+            document = ShoppingListDocument(catalog = listOf(staple)),
+        )
+
+        composeRule.setContent {
+            BasketSyncTheme {
+                PantryPane(
+                    uiState = state,
+                    onSearchQueryChange = {},
+                    onCategoryFilterChange = {},
+                    onReuseItem = {},
+                    onToggleFavorite = {},
+                    onSavePantryItem = { _, _, _, _, _, _, _ -> },
+                    onDeletePantryItem = {},
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Vorrat & Favoriten").assertIsDisplayed()
+        composeRule.onNodeWithText("Milch").assertIsDisplayed()
+        composeRule.onNodeWithText("Hinzufügen").assertIsDisplayed()
+    }
 }

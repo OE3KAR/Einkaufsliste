@@ -21,8 +21,23 @@ sealed interface SyncStatus {
     data class Error(val message: String, val isAuthError: Boolean = false) : SyncStatus
 }
 
+enum class RemoteChangeType {
+    REMOVED,
+    CHECKED,
+    UPDATED,
+}
+
 class ShoppingRepository(
     private val client: NextcloudWebDavClient = NextcloudWebDavClient(),
+    private val currentLocale: () -> java.util.Locale = { java.util.Locale.getDefault() },
+    private val defaultListNameProvider: () -> String = { "Family Groceries" },
+    private val remoteUpdateFormatter: (RemoteChangeType, String, String) -> String = { type, author, item ->
+        when (type) {
+            RemoteChangeType.REMOVED -> "$author removed $item"
+            RemoteChangeType.CHECKED -> "$author checked off $item"
+            RemoteChangeType.UPDATED -> "$author updated $item"
+        }
+    },
 ) {
     private val syncMutex = Mutex()
 
@@ -77,11 +92,12 @@ class ShoppingRepository(
 
                 is FetchResult.NotFound -> {
                     val now = System.currentTimeMillis()
+                    val locale = currentLocale()
                     val initial = withUpdatedPresence(
                         ShoppingListDocument(
-                            listName = "Family Groceries",
+                            listName = defaultListNameProvider(),
                             items = emptyList(),
-                            catalog = StarterCatalog.defaultStaples(now),
+                            catalog = StarterCatalog.defaultStaples(now, locale),
                             lastModifiedAt = now,
                         ),
                         config,
@@ -262,9 +278,21 @@ class ShoppingRepository(
         } ?: return null
 
         return when {
-            changedItem.deleted -> "${changedItem.updatedBy} removed ${changedItem.name}"
-            changedItem.checked -> "${changedItem.updatedBy} checked off ${changedItem.name}"
-            else -> "${changedItem.updatedBy} updated ${changedItem.name}"
+            changedItem.deleted -> remoteUpdateFormatter(
+                RemoteChangeType.REMOVED,
+                changedItem.updatedBy,
+                changedItem.name,
+            )
+            changedItem.checked -> remoteUpdateFormatter(
+                RemoteChangeType.CHECKED,
+                changedItem.updatedBy,
+                changedItem.name,
+            )
+            else -> remoteUpdateFormatter(
+                RemoteChangeType.UPDATED,
+                changedItem.updatedBy,
+                changedItem.name,
+            )
         }
     }
 

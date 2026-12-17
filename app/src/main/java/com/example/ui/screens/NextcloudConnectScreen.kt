@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Visibility
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.AppLanguage
 import com.example.data.NextcloudConfig
 import com.example.sync.SyncStatus
 import com.example.ui.ConnectionTestUiState
@@ -82,7 +84,8 @@ fun NextcloudConnectScreen(
     uiState: ShoppingUiState,
     onTestConnection: (NextcloudConfig) -> Unit,
     onSaveAndConnect: (NextcloudConfig) -> Unit,
-    onUpdatePreferences: (String, String, Int) -> Unit,
+    onUpdatePreferences: (String, String, Int, AppLanguage) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onStartBrowserLogin: (String, String, String, (String) -> Unit) -> Unit,
     onCancelBrowserLogin: () -> Unit,
     onSyncNow: () -> Unit,
@@ -100,6 +103,9 @@ fun NextcloudConnectScreen(
     var pollInterval by remember(existing.pollIntervalSeconds) {
         mutableIntStateOf(existing.pollIntervalSeconds)
     }
+    var selectedLanguage by remember(existing.appLanguage) {
+        mutableStateOf(existing.appLanguage)
+    }
     var passwordVisible by remember { mutableStateOf(false) }
 
     Box(
@@ -115,7 +121,6 @@ fun NextcloudConnectScreen(
                 .widthIn(max = 640.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Hero Banner on initial setup
             if (!existing.isConfigured) {
                 Card(
                     shape = RoundedCornerShape(24.dp),
@@ -127,7 +132,7 @@ fun NextcloudConnectScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Image(
                             painter = painterResource(id = R.drawable.img_market_banner_1797529505706),
-                            contentDescription = "BasketSync grocery bag illustration",
+                            contentDescription = stringResource(R.string.cd_nextcloud_hero_art),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -148,7 +153,6 @@ fun NextcloudConnectScreen(
                     }
                 }
             } else {
-                // Connected Status & Family Collaborators Card
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
@@ -167,7 +171,7 @@ fun NextcloudConnectScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Nextcloud Server",
+                                    text = stringResource(R.string.title_nextcloud_server),
                                     style = MaterialTheme.typography.headlineSmall,
                                 )
                                 Text(
@@ -185,7 +189,10 @@ fun NextcloudConnectScreen(
 
                         if (uiState.syncStatus is SyncStatus.Synced) {
                             Text(
-                                text = "Last synced ${formatRelativeTime(uiState.syncStatus.lastSyncedAt)}",
+                                text = stringResource(
+                                    R.string.last_synced_label,
+                                    formatRelativeTime(uiState.syncStatus.lastSyncedAt),
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -209,7 +216,10 @@ fun NextcloudConnectScreen(
 
                         if (uiState.activeCollaborators.isEmpty()) {
                             Text(
-                                text = "Share ${existing.normalizedRemotePath} in Nextcloud Files with family members so everyone edits together in real time.",
+                                text = stringResource(
+                                    R.string.collaborators_empty_hint,
+                                    existing.normalizedRemotePath,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -243,7 +253,10 @@ fun NextcloudConnectScreen(
                                         )
                                     }
                                     Text(
-                                        text = "Active ${formatRelativeTime(person.lastSeenAt)}",
+                                        text = stringResource(
+                                            R.string.collaborator_active,
+                                            formatRelativeTime(person.lastSeenAt),
+                                        ),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -289,9 +302,47 @@ fun NextcloudConnectScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = if (existing.isConfigured) "Shared List & Sync Settings" else "Server Credentials",
+                        text = if (existing.isConfigured) {
+                            stringResource(R.string.title_sync_settings)
+                        } else {
+                            stringResource(R.string.title_server_credentials)
+                        },
                         style = MaterialTheme.typography.titleMedium,
                     )
+
+                    // App Language Switcher (English / Deutsch / System)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Language,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.label_app_language),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(
+                            AppLanguage.SYSTEM to R.string.lang_system,
+                            AppLanguage.ENGLISH to R.string.lang_english,
+                            AppLanguage.GERMAN to R.string.lang_german,
+                        ).forEach { (lang, labelRes) ->
+                            FilterChip(
+                                selected = selectedLanguage == lang,
+                                onClick = {
+                                    selectedLanguage = lang
+                                    onSelectLanguage(lang)
+                                },
+                                label = { Text(stringResource(labelRes)) },
+                                modifier = Modifier.testTag("language_chip_${lang.name.lowercase()}"),
+                            )
+                        }
+                    }
 
                     OutlinedTextField(
                         value = serverUrl,
@@ -307,7 +358,6 @@ fun NextcloudConnectScreen(
                     )
 
                     if (!existing.isConfigured) {
-                        // Browser Login Flow v2 button
                         when (val loginState = uiState.loginFlowState) {
                             is LoginFlowUiState.WaitingForBrowser -> {
                                 Surface(
@@ -325,12 +375,12 @@ fun NextcloudConnectScreen(
                                         )
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Text(
-                                            text = "Complete sign-in in your browser…",
+                                            text = stringResource(R.string.browser_login_waiting),
                                             style = MaterialTheme.typography.bodySmall,
                                             modifier = Modifier.weight(1f),
                                         )
                                         TextButton(onClick = onCancelBrowserLogin) {
-                                            Text("Cancel")
+                                            Text(stringResource(R.string.action_cancel))
                                         }
                                     }
                                 }
@@ -381,7 +431,7 @@ fun NextcloudConnectScreen(
                         ) {
                             HorizontalDivider(modifier = Modifier.weight(1f))
                             Text(
-                                text = "  or App Password  ",
+                                text = stringResource(R.string.label_or_app_password),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -416,7 +466,11 @@ fun NextcloudConnectScreen(
                                         } else {
                                             Icons.Rounded.Visibility
                                         },
-                                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                                        contentDescription = if (passwordVisible) {
+                                            stringResource(R.string.cd_hide_password)
+                                        } else {
+                                            stringResource(R.string.cd_show_password)
+                                        },
                                     )
                                 }
                             },
@@ -433,7 +487,7 @@ fun NextcloudConnectScreen(
                         label = { Text(stringResource(R.string.label_remote_path)) },
                         placeholder = { Text(stringResource(R.string.hint_remote_path)) },
                         supportingText = {
-                            Text("Share this folder or JSON file in Nextcloud with family members to collaborate simultaneously.")
+                            Text(stringResource(R.string.helper_remote_path))
                         },
                         singleLine = true,
                         modifier = Modifier
@@ -445,7 +499,7 @@ fun NextcloudConnectScreen(
                         value = displayName,
                         onValueChange = { displayName = it },
                         label = { Text(stringResource(R.string.label_display_name)) },
-                        placeholder = { Text("e.g., Alex") },
+                        placeholder = { Text(stringResource(R.string.hint_display_name)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -468,7 +522,6 @@ fun NextcloudConnectScreen(
                         }
                     }
 
-                    // Connection test feedback
                     when (val testState = uiState.connectionTestState) {
                         is ConnectionTestUiState.Testing -> {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,7 +530,10 @@ fun NextcloudConnectScreen(
                                     strokeWidth = 2.dp,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Testing WebDAV connection…", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    text = stringResource(R.string.testing_connection),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                             }
                         }
                         is ConnectionTestUiState.Success -> {
@@ -490,7 +546,9 @@ fun NextcloudConnectScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "WebDAV verified" + (testState.version?.let { " (Nextcloud $it)" } ?: ""),
+                                    text = testState.version?.let {
+                                        stringResource(R.string.webdav_verified_version, it)
+                                    } ?: stringResource(R.string.webdav_verified),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
@@ -523,6 +581,7 @@ fun NextcloudConnectScreen(
                             remoteFilePath = remotePath,
                             displayName = displayName,
                             pollIntervalSeconds = pollInterval,
+                            appLanguage = selectedLanguage,
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -557,11 +616,18 @@ fun NextcloudConnectScreen(
                         }
                     } else {
                         Button(
-                            onClick = { onUpdatePreferences(remotePath, displayName, pollInterval) },
+                            onClick = {
+                                onUpdatePreferences(
+                                    remotePath,
+                                    displayName,
+                                    pollInterval,
+                                    selectedLanguage,
+                                )
+                            },
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Save Sync Preferences")
+                            Text(stringResource(R.string.action_save_sync_prefs))
                         }
                     }
                 }
